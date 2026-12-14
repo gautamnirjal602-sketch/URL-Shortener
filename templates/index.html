@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>URL Shortener</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h1>URL Shortener</h1>
+    <p>Convert your long URL into a short URL</p>
+
+    <input type="url" id="url" placeholder="Enter your URL">
+
+    <button onclick="shortenURL()">Shorten URL</button>
+
+    <p id="result"></p>
+</div>
+
+<script>
+async function shortenURL() {
+    const url = document.getElementById("url").value;
+    const result = document.getElementById("result");
+
+    result.textContent = "Please wait...";
+
+    try {
+        const response = await fetch("/api/shorten", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({url: url})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            result.textContent = data.error;
+            return;
+        }
+
+        result.textContent = "";
+
+        const link = document.createElement("a");
+        link.href = data.short_url;
+        link.textContent = data.short_url;
+        link.target = "_blank";
+
+        result.append("Your Short URL: ", link);
+
+    } catch (error) {
+        result.textContent = "Something went wrong!";
+    }
+}
+</script>
+
+</body>
+</html>
